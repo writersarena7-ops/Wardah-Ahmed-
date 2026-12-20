@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Writer Arena</string>
+    <string name="app_tagline">Urdu &amp; English Literary Salon</string>
+    <string name="app_tagline_urdu">اردو اور انگریزی ادب کا میدان</string>
+
+    <!-- Navigation -->
+    <string name="nav_arena">Arena</string>
+    <string name="nav_prompts">Prompts</string>
+    <string name="nav_library">Library</string>
+    <string name="nav_profile">Profile</string>
+    <string name="action_write">Write</string>
+    <string name="action_back">Back</string>
+    <string name="action_search">Search</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_share">Share</string>
+    <string name="action_bookmark">Bookmark</string>
+    <string name="action_remove_bookmark">Remove bookmark</string>
+    <string name="action_applaud">Applaud</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_save_draft">Save Draft</string>
+    <string name="action_publish">Publish</string>
+    <string name="action_update">Update</string>
+    <string name="action_join_prompt">Write Entry</string>
+    <string name="action_start_writing">Start Writing</string>
+    <string name="action_preview">Preview</string>
+    <string name="action_edit_mode">Edit</string>
+
+    <!-- Filters & Languages -->
+    <string name="lang_all">All</string>
+    <string name="lang_english">English</string>
+    <string name="lang_urdu">اردو</string>
+    <string name="lang_both">Both</string>
+    <string name="search_hint">Search titles, writers, genres…</string>
+
+    <!-- Arena Feed -->
+    <string name="featured_prompt_label">WEEKLY ARENA PROMPT</string>
+    <string name="section_latest_works">Latest in the Arena</string>
+    <string name="empty_feed_title">No writings match yet</string>
+    <string name="empty_feed_subtitle">Try another genre or language filter, or be the first to pen a piece here.</string>
+
+    <!-- Prompts Screen -->
+    <string name="prompts_header_title">Arena Prompts</string>
+    <string name="prompts_header_subtitle">Weekly bilingual themes for every kind of writer</string>
+    <string name="prompts_entries_count">%1$d entries</string>
+    <string name="prompts_entries_heading">Community Entries</string>
+    <string name="prompts_no_entries">No entries yet — claim the opening page.</string>
+
+    <!-- Library Screen -->
+    <string name="library_title">Your Library</string>
+    <string name="library_tab_saved">Saved</string>
+    <string name="library_tab_my_works">My Works</string>
+    <string name="library_tab_drafts">Drafts</string>
+    <string name="empty_saved_title">Your reading shelf is quiet</string>
+    <string name="empty_saved_subtitle">Bookmark poems, ghazals, stories, and essays in the Arena to revisit anytime.</string>
+    <string name="empty_my_works_title">No published works yet</string>
+    <string name="empty_my_works_subtitle">Share your first piece in Urdu or English and watch it shine in the Arena.</string>
+    <string name="empty_drafts_title">No drafts in progress</string>
+    <string name="empty_drafts_subtitle">Half-finished couplets and midnight story ideas wait safely here.</string>
+
+    <!-- Reader Screen -->
+    <string name="reader_font_decrease">Decrease text size</string>
+    <string name="reader_font_increase">Increase text size</string>
+    <string name="reader_comments_title">Reflections &amp; Critique</string>
+    <string name="reader_comments_hint">Share encouragement or feedback…</string>
+    <string name="reader_comments_hint_urdu">داد یا رائے تحریر کریں…</string>
+    <string name="reader_send_comment">Post comment</string>
+    <string name="reader_no_comments">Be the first reader to leave a note for the writer.</string>
+    <string name="reader_delete_title">Delete this writing?</string>
+    <string name="reader_delete_message">This will permanently remove the piece from your device.</string>
+    <string name="reader_paper_parchment">Parchment</string>
+    <string name="reader_paper_ivory">Ivory</string>
+    <string name="reader_paper_night">Night</string>
+    <string name="reader_dad_label">داد</string>
+    <string name="reader_applause_label">Applause</string>
+    <string name="reader_min_read">%1$d min read</string>
+    <string name="reader_share_footer">Shared from Writer Arena</string>
+
+    <!-- Composer Screen -->
+    <string name="composer_new_title">New Writing</string>
+    <string name="composer_edit_title">Edit Writing</string>
+    <string name="composer_title_hint_en">Give your piece a title…</string>
+    <string name="composer_title_hint_ur">تحریر کا عنوان لکھیں…</string>
+    <string name="composer_body_hint_en">Begin your story, poem, essay, or dialogue…</string>
+    <string name="composer_body_hint_ur">اپنی شاعری، افسانہ، مضمون یا خیال تحریر کریں…</string>
+    <string name="composer_genre_label">Genre</string>
+    <string name="composer_mood_hint">Mood or tag (optional)</string>
+    <string name="composer_mood_hint_ur">موضوع یا کیفیت (اختیاری)</string>
+    <string name="composer_prompt_attached">Prompt: %1$s</string>
+    <string name="composer_validation_empty">Please add a title or content before saving.</string>
+    <string name="composer_saved_draft_msg">Draft saved to your library</string>
+    <string name="composer_published_msg">Published to Writer Arena</string>
+    <string name="composer_words_count">%1$d words</string>
+    <string name="composer_lines_count">%1$d lines</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_title">Writer Studio</string>
+    <string name="profile_edit">Edit Profile</string>
+    <string name="profile_local_notice">Stored locally on this device — share any piece anytime</string>
+    <string name="profile_stat_works">Published</string>
+    <string name="profile_stat_applause">Applause</string>
+    <string name="profile_stat_words">Words</string>
+    <string name="profile_stat_saved">Saved</string>
+    <string name="profile_dialog_title">Edit Writer Profile</string>
+    <string name="profile_name_label">Display Name</string>
+    <string name="profile_pen_name_label">Pen Name / تخلص</string>
+    <string name="profile_bio_label">Short Bio</string>
+    <string name="profile_primary_craft_label">Writer Specialty</string>
+    <string name="profile_explore_poetry">Poetry &amp; Shayari</string>
+    <string name="profile_explore_poetry_sub">Ghazal • Nazm • Verse</string>
+    <string name="profile_explore_prose">Fiction &amp; Prose</string>
+    <string name="profile_explore_prose_sub">Afsana • Stories • Essays</string>
+    <string name="profile_share_portfolio">Share Portfolio</string>
+    <string name="profile_my_works_heading">Your Published Works</string>
+    <string name="profile_default_name">New Writer</string>
+    <string name="profile_default_pen_name">مسافر</string>
+    <string name="profile_default_bio">Bilingual storyteller crafting verses in Urdu and prose in English.</string>
+    <string name="profile_saved_msg">Profile updated</string>
+    <string name="profile_draft_badge">DRAFT</string>
+</resources>

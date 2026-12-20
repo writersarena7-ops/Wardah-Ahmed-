@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private writer profile scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the writer." },
+        "displayName": { "type": "string", "description": "Writer display name." },
+        "penName": { "type": "string", "description": "Optional pen name / takhallus." },
+        "bio": { "type": "string", "description": "Short writer bio." },
+        "preferredLanguage": { "type": "string", "enum": ["EN", "UR", "BOTH"] },
+        "specialty": { "type": "string", "description": "Primary writing craft." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved writing reference owned by a user.",
+      "type": "object",
+      "properties": {
+        "pieceId": { "type": "string", "description": "ID of the bookmarked writing piece." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["pieceId", "createdAt"]
+    },
+    "Applause": {
+      "title": "Applause",
+      "description": "Tracks a user's applause (dad) on a writing piece.",
+      "type": "object",
+      "properties": {
+        "writingId": { "type": "string", "description": "ID of the applauded writing piece." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["writingId", "createdAt"]
+    },
+    "WritingPiece": {
+      "title": "WritingPiece",
+      "description": "A bilingual Urdu or English story, poem, ghazal, essay, script, or draft.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Firebase Auth UID of the author." },
+        "authorName": { "type": "string", "description": "Author display name." },
+        "authorPenName": { "type": "string", "description": "Author pen name / takhallus." },
+        "title": { "type": "string", "description": "Title of the writing." },
+        "body": { "type": "string", "description": "Full text body of the writing." },
+        "languageCode": { "type": "string", "enum": ["EN", "UR"] },
+        "genreId": {
+          "type": "string",
+          "enum": ["GHAZAL", "NAZM", "POETRY", "SHORT_STORY", "AFSANA", "MICRO_FICTION", "ESSAY", "ARTICLE", "SCRIPT", "TRAVELOGUE", "QUOTES"]
+        },
+        "moodTag": { "type": "string", "description": "Optional mood or topic tag." },
+        "promptId": { "type": "string", "description": "Optional linked Arena prompt ID." },
+        "coverImageData": { "type": "string", "description": "Optional compact Base64 JPEG cover image data URL." },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "readTimeMinutes": { "type": "integer", "description": "Estimated read time in minutes." },
+        "applauseCount": { "type": "integer", "description": "Total applause (dad) count." },
+        "commentsCount": { "type": "integer", "description": "Total comments count." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["authorId", "authorName", "title", "body", "languageCode", "genreId", "visibility", "readTimeMinutes", "applauseCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "A reflection or critique left on a writing piece.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "description": "Comment author UID." },
+        "authorName": { "type": "string", "description": "Comment author display name." },
+        "authorPenName": { "type": "string", "description": "Optional comment author pen name." },
+        "writingAuthorId": { "type": "string", "description": "Denormalized UID of the parent writing author." },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "content": { "type": "string", "description": "Comment text." },
+        "scriptUrdu": { "type": "boolean", "description": "Whether comment text contains Urdu script." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["authorId", "authorName", "writingAuthorId", "visibility", "content", "scriptUrdu", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private writer profile for each authenticated user."
+    },
+    "/users/{userId}/bookmarks/{pieceId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Per-user saved writing IDs."
+    },
+    "/users/{userId}/applauses/{writingId}": {
+      "schema": { "$ref": "#/entities/Applause" },
+      "description": "Per-user applauded writing IDs."
+    },
+    "/writings/{writingId}": {
+      "schema": { "$ref": "#/entities/WritingPiece" },
+      "description": "Shared published Arena writings and author-only private drafts."
+    },
+    "/writings/{writingId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Reflections and critique comments on a writing piece."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Writer Arena",
+  "description": "A bilingual Urdu and English community platform for poets, storytellers, essayists, scriptwriters, and all kinds of writers to publish, read, and compete in writing prompts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

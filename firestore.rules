@@ -1,0 +1,240 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidGenre(genreId) {
+      return genreId in [
+        'GHAZAL', 'NAZM', 'POETRY', 'SHORT_STORY', 'AFSANA',
+        'MICRO_FICTION', 'ESSAY', 'ARTICLE', 'SCRIPT', 'TRAVELOGUE', 'QUOTES'
+      ];
+    }
+
+    function isValidLanguage(code) {
+      return code in ['EN', 'UR'];
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('penName' in data) || (data.penName is string && data.penName.size() <= 40)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+             (!('preferredLanguage' in data) || (data.preferredLanguage in ['EN', 'UR', 'BOTH'])) &&
+             (!('specialty' in data) || (data.specialty is string && data.specialty.size() <= 60));
+    }
+
+    function isValidBookmark(data, pieceId) {
+      return data.pieceId is string && data.pieceId == pieceId && isValidId(data.pieceId) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidApplause(data, writingId) {
+      return data.writingId is string && data.writingId == writingId && isValidId(data.writingId) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidWritingPiece(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             (!('authorPenName' in data) || (data.authorPenName is string && data.authorPenName.size() <= 40)) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.body is string && data.body.size() <= 15000 &&
+             isValidLanguage(data.languageCode) &&
+             isValidGenre(data.genreId) &&
+             (!('moodTag' in data) || (data.moodTag is string && data.moodTag.size() <= 60)) &&
+             (!('promptId' in data) || (data.promptId is string && data.promptId.size() <= 64)) &&
+             (!('coverImageData' in data) || (data.coverImageData is string && data.coverImageData.size() <= 450000)) &&
+             (data.visibility in ['PUBLIC', 'PRIVATE']) &&
+             data.readTimeMinutes is int && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 200 &&
+             data.applauseCount is int && data.applauseCount >= 0 &&
+             data.commentsCount is int && data.commentsCount >= 0;
+    }
+
+    function isValidComment(data) {
+      return data.authorId is string && data.authorId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             (!('authorPenName' in data) || (data.authorPenName is string && data.authorPenName.size() <= 40)) &&
+             data.writingAuthorId is string && data.writingAuthorId.size() >= 1 && data.writingAuthorId.size() <= 128 &&
+             (data.visibility in ['PUBLIC', 'PRIVATE']) &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 1000 &&
+             data.scriptUrdu is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- /users/{userId} (PII-isolated private profile) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'penName', 'bio', 'preferredLanguage', 'specialty', 'createdAt', 'updatedAt']) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'penName', 'bio', 'preferredLanguage', 'specialty', 'updatedAt']);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Per-user bookmarks subcollection
+      match /bookmarks/{pieceId} {
+        allow get: if isValidId(pieceId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(pieceId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['pieceId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['pieceId', 'createdAt']) &&
+                         isValidBookmark(incoming(), pieceId);
+        allow delete: if isValidId(pieceId) && isOwner(userId);
+      }
+
+      // Per-user applauded writing IDs subcollection
+      match /applauses/{writingId} {
+        allow get: if isValidId(writingId) && isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isValidId(writingId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['writingId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['writingId', 'createdAt']) &&
+                         isValidApplause(incoming(), writingId);
+        allow delete: if isValidId(writingId) && isOwner(userId);
+      }
+    }
+
+    // --- /writings/{writingId} (Shared PUBLIC Arena + Author-only PRIVATE Drafts) ---
+    match /writings/{writingId} {
+      allow get: if isSignedIn() && isValidId(writingId) && (
+        existing().visibility == 'PUBLIC' ||
+        existing().authorId == request.auth.uid
+      );
+
+      allow list: if isSignedIn() && (
+        resource.data.visibility == 'PUBLIC' ||
+        resource.data.authorId == request.auth.uid
+      );
+
+      allow create: if isSignedIn() &&
+                       isValidId(writingId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().applauseCount == 0 &&
+                       incoming().commentsCount == 0 &&
+                       incoming().keys().hasAll([
+                         'authorId', 'authorName', 'title', 'body', 'languageCode',
+                         'genreId', 'visibility', 'readTimeMinutes', 'applauseCount',
+                         'commentsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'authorId', 'authorName', 'authorPenName', 'title', 'body',
+                         'languageCode', 'genreId', 'moodTag', 'promptId', 'coverImageData',
+                         'visibility', 'readTimeMinutes', 'applauseCount', 'commentsCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       isValidWritingPiece(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(writingId) &&
+                       isValidWritingPiece(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action 1: Author edits content / visibility / cover image
+                         (
+                           existing().authorId == request.auth.uid &&
+                           isValidTimestamp(incoming().updatedAt) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'authorName', 'authorPenName', 'title', 'body', 'languageCode',
+                             'genreId', 'moodTag', 'promptId', 'coverImageData', 'visibility',
+                             'readTimeMinutes', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Community applause counter (+/- 1) on PUBLIC writings
+                         (
+                           existing().visibility == 'PUBLIC' &&
+                           (incoming().applauseCount == existing().applauseCount + 1 ||
+                            incoming().applauseCount == existing().applauseCount - 1) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['applauseCount'])
+                         ) ||
+                         // Action 3: Community comment counter (+1) on PUBLIC writings
+                         (
+                           existing().visibility == 'PUBLIC' &&
+                           incoming().commentsCount == existing().commentsCount + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(writingId) && existing().authorId == request.auth.uid;
+
+      // Comments subcollection with denormalized visibility & parent author
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(writingId) && isValidId(commentId) && (
+          existing().visibility == 'PUBLIC' ||
+          existing().writingAuthorId == request.auth.uid
+        );
+
+        allow list: if isSignedIn() && (
+          resource.data.visibility == 'PUBLIC' ||
+          resource.data.writingAuthorId == request.auth.uid
+        );
+
+        allow create: if isSignedIn() &&
+                         isValidId(writingId) &&
+                         isValidId(commentId) &&
+                         incoming().keys().hasAll([
+                           'authorId', 'authorName', 'writingAuthorId',
+                           'visibility', 'content', 'scriptUrdu', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'authorId', 'authorName', 'authorPenName', 'writingAuthorId',
+                           'visibility', 'content', 'scriptUrdu', 'createdAt'
+                         ]) &&
+                         isValidComment(incoming()) &&
+                         exists(/databases/$(database)/documents/writings/$(writingId)) &&
+                         get(/databases/$(database)/documents/writings/$(writingId)).data.visibility == 'PUBLIC' &&
+                         incoming().visibility == get(/databases/$(database)/documents/writings/$(writingId)).data.visibility &&
+                         incoming().writingAuthorId == get(/databases/$(database)/documents/writings/$(writingId)).data.authorId;
+
+        allow delete: if isSignedIn() && isValidId(writingId) && isValidId(commentId) &&
+                         existing().authorId == request.auth.uid;
+      }
+    }
+  }
+}
